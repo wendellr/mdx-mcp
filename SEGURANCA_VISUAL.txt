@@ -1,0 +1,241 @@
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                    🔐 SEGURANÇA: Protegendo Credenciais                  ║
+║                          Como Expor Sem Risco                            ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❌ O QUE NÃO FAZER
+
+┌─────────────────────────────────────────────────────────┐
+│ ❌ ERRO 1: Commitar .env no Git                         │
+├─────────────────────────────────────────────────────────┤
+│ git add .env                                            │
+│ git commit -m "Add credentials"                         │
+│ git push origin main                                    │
+│                                                         │
+│ ☠️  RESULTADO: Credenciais visíveis para SEMPRE         │
+│    GitHub index nunca esquece!                          │
+│    Qualquer um com acesso ao repo vê tudo              │
+└─────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────┐
+│ ❌ ERRO 2: Hardcoded no código                          │
+├─────────────────────────────────────────────────────────┤
+│ API_PASSWORD = "senha123"                               │
+│ class Client:                                           │
+│     def __init__(self):                                 │
+│         self.password = "senhaSecreta"                  │
+│                                                         │
+│ ☠️  RESULTADO: Visível no código-fonte                  │
+│    Análise de código de segurança detecta              │
+│    Alguém faz git blame e encontra                     │
+└─────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────┐
+│ ❌ ERRO 3: Expor em logs                                │
+├─────────────────────────────────────────────────────────┤
+│ logger.info(f"Connecting with {password}")              │
+│ console.log("Token:", jwt_token)                        │
+│ print(f"Using password: {api_password}")                │
+│                                                         │
+│ ☠️  RESULTADO: Credenciais em logs públicos             │
+│    Qualquer um que vê os logs tem acesso               │
+│    Logs são armazenados meses/anos                      │
+└─────────────────────────────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ O QUE FAZER: 3 Camadas de Segurança
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🥇 CAMADA 1: DESENVOLVIMENTO LOCAL                                     │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  Arquivo: .env (NUNCA commitar)                                        │
+│  ┌──────────────────────────────────┐                                  │
+│  │ IOG_API_BASE_URL=https://...     │                                  │
+│  │ IOG_USERNAME=seu_usuario         │  ← APENAS sua máquina            │
+│  │ IOG_PASSWORD=sua_senha_real      │  ← PRIVADO                       │
+│  │ MCP_PORT=3001                    │                                  │
+│  └──────────────────────────────────┘                                  │
+│                                                                         │
+│  Arquivo: .gitignore (COMMITAR ISTO)                                   │
+│  ┌──────────────────────────────────┐                                  │
+│  │ .env                             │  ← Exclui .env do Git            │
+│  │ .env.local                       │  ← Exclui variações             │
+│  │ venv/                            │                                  │
+│  │ __pycache__/                     │                                  │
+│  └──────────────────────────────────┘                                  │
+│                                                                         │
+│  Arquivo: .env.example (COMMITAR ISTO)                                │
+│  ┌──────────────────────────────────┐                                  │
+│  │ IOG_API_BASE_URL=https://...     │                                  │
+│  │ IOG_USERNAME=seu_usuario_aqui    │  ← SEM valores reais             │
+│  │ IOG_PASSWORD=sua_senha_aqui      │  ← Template apenas               │
+│  │ MCP_PORT=3001                    │                                  │
+│  └──────────────────────────────────┘                                  │
+│                                                                         │
+│  ✅ Segurança: BAIXA (OK para dev local)                               │
+│  ✅ Quem tem acesso: Só você                                          │
+│  ✅ Risco: Nenhum (máquina local isolada)                             │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🥈 CAMADA 2: GIT / GITHUB                                              │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  GitHub Repo: PUBLIC (qualquer um vê)                                   │
+│  ┌──────────────────────────────────┐                                  │
+│  │ iog_mcp_server.py         ✅      │  ← Código-fonte OK commitar     │
+│  │ requirements.txt           ✅      │  ← Dependências OK              │
+│  │ .env.example               ✅      │  ← Template OK (sem senhas)    │
+│  │ .gitignore                 ✅      │  ← OK commitar                  │
+│  │ Procfile                   ✅      │  ← OK commitar                  │
+│  │                                   │                                  │
+│  │ .env                       ❌      │  ← NUNCA commitar!              │
+│  │ credentials.json           ❌      │  ← NUNCA commitar!              │
+│  │ secrets.yml                ❌      │  ← NUNCA commitar!              │
+│  └──────────────────────────────────┘                                  │
+│                                                                         │
+│  ✅ Segurança: ALTA (credenciais ocultas)                              │
+│  ✅ Quem tem acesso: Código público, credenciais privadas             │
+│  ✅ Risco: Mínimo (senhas nunca expostas)                             │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🥉 CAMADA 3: SERVIDOR EM PRODUÇÃO (Railway/Render)                     │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  Railway Dashboard: PRIVADO (só você)                                   │
+│  ┌──────────────────────────────────────────────────┐                  │
+│  │ Project Settings → Variables (Secrets)           │                  │
+│  │ ┌────────────────────────────────────────────┐   │                  │
+│  │ │ IOG_API_BASE_URL = ••••••••••••••••••     │   │  ← Criptografado │
+│  │ │ IOG_USERNAME = ••••••••••••••••••         │   │  ← Oculto        │
+│  │ │ IOG_PASSWORD = ••••••••••••••••••         │   │  ← Oculto        │
+│  │ │ MCP_PORT = 3001                          │   │  ← Visível       │
+│  │ └────────────────────────────────────────────┘   │                  │
+│  │                                                  │                  │
+│  │ ✅ Criptografado em repouso                     │                  │
+│  │ ✅ Criptografado em trânsito (HTTPS)            │                  │
+│  │ ✅ Carregado apenas em runtime                  │                  │
+│  │ ✅ Não aparece em logs                          │                  │
+│  └──────────────────────────────────────────────────┘                  │
+│                                                                         │
+│  ✅ Segurança: MUITO ALTA (produção)                                   │
+│  ✅ Quem tem acesso: Seu servidor & autenticados                      │
+│  ✅ Risco: Mínimo (gerenciado por plataforma)                         │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📊 FLUXO SEGURO
+
+┌────────────────────────────────────────────────────────────────────────┐
+│  Máquina Local                GitHub                  Railway           │
+│  ───────────────────────────────────────────────────────────────────   │
+│                                                                        │
+│  .env                                                                  │
+│  (credenciais              .gitignore          Variables (Secrets)     │
+│   reais aqui)      ────→   (exclui .env)  ───→  IOG_USERNAME=***     │
+│                                                  IOG_PASSWORD=***     │
+│  ✅ Privado               ✅ Público             ✅ Criptografado     │
+│  ✅ Local                 ❌ Sem credenciais     ✅ Produção          │
+│                                                                        │
+│                            ↓                                           │
+│                   .env.example                                         │
+│                   (template)                  Código:                  │
+│                   ✅ Pode commitar      import os                      │
+│                                         pwd = os.getenv(              │
+│                                            "IOG_PASSWORD"             │
+│                                         )                             │
+└────────────────────────────────────────────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🛡️ VERIFICAÇÃO: Está Seguro?
+
+┌─────────────────────────────────────────────────────────┐
+│ ✅ TESTE 1: Git não contém .env                        │
+├─────────────────────────────────────────────────────────┤
+│ git show HEAD:.env 2>/dev/null                          │
+│                                                         │
+│ ✅ Correto: "fatal: path .env not found in HEAD"        │
+│ ❌ Errado: [mostra conteúdo do .env]                    │
+└─────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────┐
+│ ✅ TESTE 2: .gitignore está configurado                │
+├─────────────────────────────────────────────────────────┤
+│ cat .gitignore | grep "\.env"                           │
+│                                                         │
+│ ✅ Correto: .env                                        │
+│ ❌ Errado: [nada aparece]                               │
+└─────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────┐
+│ ✅ TESTE 3: Railway tem credenciais                    │
+├─────────────────────────────────────────────────────────┤
+│ railway env list | grep IOG_                            │
+│                                                         │
+│ ✅ Correto: IOG_USERNAME=seu_****                       │
+│          IOG_PASSWORD=sua_****                          │
+│ ❌ Errado: [nada aparece]                               │
+└─────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────┐
+│ ✅ TESTE 4: Logs não expõem credenciais                │
+├─────────────────────────────────────────────────────────┤
+│ railway logs | grep -i "password"                       │
+│                                                         │
+│ ✅ Correto: [nada ou "****"]                            │
+│ ❌ Errado: [mostra senha real]                          │
+└─────────────────────────────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 RESUMO: SEGURANÇA EM 3 PASSOS
+
+1️⃣  LOCAL (DEV)
+    ├─ .env com credenciais reais (gitignored)
+    ├─ .env.example sem credenciais (commitado)
+    └─ Código: import os; pwd = os.getenv("PASSWORD")
+    
+2️⃣  GITHUB (PUBLIC)
+    ├─ Código-fonte (público)
+    ├─ .env.example (público, sem senhas)
+    ├─ .gitignore (público)
+    └─ .env NUNCA commitado ✅
+    
+3️⃣  RAILWAY (PRODUCTION)
+    ├─ Variáveis de Ambiente (secreto)
+    ├─ Criptografado em repouso
+    ├─ Criptografado em trânsito (HTTPS)
+    └─ Carregado em runtime, não nos logs
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚨 REGRA DE OURO
+
+┌─────────────────────────────────────────────────────────┐
+│                                                         │
+│  NUNCA COMMITAR CREDENCIAIS NO GIT                      │
+│  SEMPRE USAR ENVIRONMENT VARIABLES EM PRODUÇÃO          │
+│  SEMPRE TESTAR QUE LOGS NÃO EXPÕEM SENHAS              │
+│  SEMPRE ROTACIONAR CREDENCIAIS PERIODICAMENTE           │
+│                                                         │
+└─────────────────────────────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📚 PRÓXIMAS LEITURAS
+
+1. SEGURANCA_CREDENCIAIS.md    ← Detalhado (todas as opções)
+2. DEPLOY_SEGURO_RAILWAY.md    ← Passo a passo prático
+3. IMPLEMENTATION_GUIDE.md     ← Produção completa
+
+═══════════════════════════════════════════════════════════════════════════

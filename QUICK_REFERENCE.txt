@@ -1,0 +1,180 @@
+╔═══════════════════════════════════════════════════════════════════════╗
+║           🚀 IoG API MCP BACKEND - QUICK REFERENCE CARD              ║
+╚═══════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 1️⃣  SETUP (5 minutos)                                              │
+└─────────────────────────────────────────────────────────────────────┘
+
+    pip install fastmcp httpx python-dotenv uvicorn
+    cp .env.example .env
+    nano .env                    # Preencher credenciais
+    python iog_mcp_server.py     # Rodar servidor
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 2️⃣  TESTAR SERVIDOR                                                │
+└─────────────────────────────────────────────────────────────────────┘
+
+    # Terminal 1: Servidor
+    python iog_mcp_server.py
+
+    # Terminal 2: Teste
+    curl http://localhost:3001/tools
+    curl http://localhost:3001/alert
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 3️⃣  CONECTAR NO CLAUDE.AI                                          │
+└─────────────────────────────────────────────────────────────────────┘
+
+    1. Abrir https://claude.ai
+    2. Settings → Connected Applications
+    3. Add MCP Server
+    4. URL: http://localhost:3001
+    5. Nome: IoG API
+    6. Testar: "Me liste os alertas"
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 4️⃣  FERRAMENTAS DISPONÍVEIS                                        │
+└─────────────────────────────────────────────────────────────────────┘
+
+🚨 ALERTAS
+    list_alerts()                              → Listar todos
+    create_alert(name, description, type)     → Criar novo
+    update_alert(id, name, description)       → Atualizar
+    delete_alert(id)                          → Deletar
+
+📊 CONTABILIZAÇÃO
+    get_accountant_status(serial, start, end) → Obter status
+
+⚡ ENERGIA
+    get_energy_balance(transformer, start, end)        → Balanço
+    check_reading_availability(transformer, date)      → Disponibilidade
+
+📈 VARIAÇÕES
+    get_daily_variation(serial)    → Diário
+    get_weekly_variation(serial)   → Semanal
+    get_monthly_variation(serial)  → Mensal
+
+🔴 VARIAÇÃO ABRUPTA
+    get_abrupt_variation_config()                       → Ver config
+    update_abrupt_variation_config(perc, hours)         → Atualizar
+    execute_abrupt_variation_detection()                → Executar
+
+📅 CALENDÁRIOS
+    list_active_calendars(serial)  → Listar
+
+🗺️ GEOGRAFIAS
+    list_superintendences()         → Superintendências
+    list_cities(superintendence)    → Cidades
+    list_regionals(superintendence) → Regionais
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 5️⃣  ARQUIVO .env (TEMPLATE)                                        │
+└─────────────────────────────────────────────────────────────────────┘
+
+    IOG_API_BASE_URL=https://seu-servidor.com/api
+    IOG_USERNAME=seu_usuario
+    IOG_PASSWORD=sua_senha
+    MCP_HOST=0.0.0.0
+    MCP_PORT=3001
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 6️⃣  EXEMPLOS DE USO                                                │
+└─────────────────────────────────────────────────────────────────────┘
+
+PYTHON (Local):
+    import asyncio
+    from iog_mcp_server import list_alerts, get_energy_balance
+    
+    async def main():
+        alerts = await list_alerts(page=1, page_size=10)
+        print(alerts)
+    
+    asyncio.run(main())
+
+CURL:
+    curl -X POST http://localhost:3001/tools/list_alerts \
+      -H "Content-Type: application/json" \
+      -d '{"page": 1, "page_size": 10}'
+
+CLAUDE:
+    👤: "Quais são os 5 últimos alertas?"
+    🤖: [Claude usa list_alerts() e retorna resultado]
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 7️⃣  TROUBLESHOOTING                                                │
+└─────────────────────────────────────────────────────────────────────┘
+
+❌ "Connection refused"
+    → Verificar se servidor está rodando
+    → python iog_mcp_server.py
+
+❌ "401 Unauthorized"
+    → Credenciais erradas no .env
+    → Verificar usuario/senha
+
+❌ "Timeout"
+    → Aumentar timeout em iog_mcp_server.py
+    → Verificar conexão com API
+
+❌ "Module not found"
+    → Reinstalar dependências
+    → pip install -r requirements.txt
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 8️⃣  PRODUÇÃO                                                       │
+└─────────────────────────────────────────────────────────────────────┘
+
+DEPLOY (Railway):
+    1. pip freeze > requirements.txt
+    2. Criar Procfile: "web: python iog_mcp_server.py"
+    3. railway link
+    4. railway up
+
+DOCKER:
+    docker build -t iog-mcp .
+    docker run -p 3001:3001 --env-file .env iog-mcp
+
+HTTPS:
+    1. Obter certificado SSL
+    2. Configurar em uvicorn
+    3. Railway/Render configuram automaticamente
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 9️⃣  ARQUIVOS DISPONÍVEIS                                           │
+└─────────────────────────────────────────────────────────────────────┘
+
+📘 README.md                  → Guia rápido
+🐍 iog_mcp_server.py         → Código principal (★)
+🔐 .env.example              → Template de config
+📊 analise_api_mcp.md        → Análise da API Swagger
+🎓 ADVANCED_EXAMPLES.md      → 8 casos de uso avançados
+🏗️ IMPLEMENTATION_GUIDE.md   → Guia de implementação
+📌 SUMARIO_EXECUTIVO.md      → Este sumário visual
+
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🔟 FLUXO RÁPIDO                                                    │
+└─────────────────────────────────────────────────────────────────────┘
+
+    1. Instalar:     pip install fastmcp httpx python-dotenv uvicorn
+    2. Configurar:   cp .env.example .env && nano .env
+    3. Rodar:        python iog_mcp_server.py
+    4. Testar:       curl http://localhost:3001/alert
+    5. Conectar:     Claude.ai → Settings → Add MCP Server
+    6. Usar:         "Me liste os alertas"
+
+
+╔═══════════════════════════════════════════════════════════════════════╗
+║                      ✅ PRONTO PARA COMEÇAR!                         ║
+║                     python iog_mcp_server.py 🚀                       ║
+╚═══════════════════════════════════════════════════════════════════════╝
+
